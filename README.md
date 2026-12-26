@@ -460,8 +460,8 @@ viable alternative:
 
 ```clojure
 :new {:deps {org.babashka/cli {:mvn/version "0.12.92"}
-             io.github.seancorfield/deps-new {:git/tag "v0.18.0-alpha2"
-                                              :git/sha "abdba8f"}}
+             io.github.seancorfield/deps-new {:git/tag "v0.18.0-alpha3"
+                                              :git/sha "bb937ba"}}
       :ns-default org.corfield.new
       :exec-args {} ;; insert default arguments here
       :main-opts ["-m" "babashka.cli.exec"]}
