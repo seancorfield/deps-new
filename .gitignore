@@ -1,7 +1,3 @@
-*.class
-*.jar
-*.swp
-*~
 .calva/mcp-server/port
 .calva/output-window/
 .calva/repl.calva-repl
@@ -25,7 +21,13 @@
 .socket-repl-port
 .sw*
 .vscode
+*.class
+*.jar
+*.swp
+*~
 /checkouts
 /classes
 /target
 outdated.txt
+resources/org/corfield/new/licenses/SchemeReport.json
+resources/org/corfield/new/licenses/Apache-1.0.json

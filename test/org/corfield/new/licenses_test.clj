@@ -7,8 +7,8 @@
    [org.corfield.new.licenses :as licenses]))
 
 (defdescribe provide-licenses
-  (it "should use :jar as default license source"
-      (should (= :jar
+  (it "should use :cache as default license source"
+      (should (= :cache
                  (-> nil
                      licenses/id->license
                      :licenses)
