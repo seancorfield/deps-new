@@ -1,6 +1,7 @@
 # Changes
 
-* 0.17.1 in progress
+* 0.18.0 in progress
+  * Switch out `clj-spdx` library for caching version of the Babashka code added in v0.17.0.
   * Update Clojure to 1.12.8 in generated projects.
   * Update dev/test deps.
 

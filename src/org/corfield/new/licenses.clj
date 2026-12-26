@@ -50,7 +50,7 @@
 
 (def ^:private cached-licenses
   "The commonly-used licenses we cache inside `deps-new`."
-  ["AGPL-3.0" "Apache-2.0" "EPL-2.0" "GPL-3.0" "MIT"])
+  ["AGPL-3.0" "Apache-2.0" "EPL-2.0" "GPL-3.0" "MIT" "Unlicense"])
 
 (defn update-licenses-resource
   "Fetches the SPDX licenses JSON and updates the local resource files
@@ -147,11 +147,12 @@
 
 (comment
   (id->license {:license/id "MIT"})
+  (id->license {:license/id "Unlicense"})
   (id->license {:license/id "Apache-1.0"})
   (id->license {:license/id "Apache-1.0" :licenses :local})
   (-> (fetch-licenses-json :transform json/read-str)
       (get "licenses")
       (->> (map #(get % "licenseId"))
            (sort)
-           (filter #(re-find #"LGPL" %))))
+           (filter #(re-find #"UNL" (str/upper-case %)))))
   )
