@@ -34,9 +34,7 @@
                            (io/resource (str license-cache-root file)))]
           {:status 200 :body (slurp json) :deps-new/cached true}
           (if (= :never fetch)
-            (do
-              (println "License file" file "not found locally!")
-              {:status 404})
+            {:status 404}
             (do
               (println "Fetching" file "from SPDX website...")
               (http/get (str "https://spdx.org/licenses/" file) {:throw false}))))]
@@ -67,16 +65,16 @@
   or an empty map if SPDX does not list string-id.
   string-id matches a license id in any case."
   [licenses-json string-id opts]
-  (let [canonical-id (fn []
-                       (some (fn [{:strs [licenseId]}]
-                               (when (= (str/lower-case string-id)
-                                        (str/lower-case licenseId))
-                                 licenseId))
-                             (get licenses-json "licenses")))
+  (let [canonical-id (some (fn [{:strs [licenseId]}]
+                             (when (= (str/lower-case string-id)
+                                      (str/lower-case licenseId))
+                               licenseId))
+                           (get licenses-json "licenses"))
         {:strs [licenseId name licenseText seeAlso]}
-        (or (some-> (canonical-id) (str ".json")
+        (or (some-> canonical-id (str ".json")
                     (as-> file (fetch-licenses-json (assoc opts :file file))))
-            (fetch-licenses-json (assoc opts :file (str string-id ".json")))
+            (and (not= canonical-id string-id)
+                 (fetch-licenses-json (assoc opts :file (str string-id ".json"))))
             {})]
     {:id licenseId :name name :text licenseText :see-also seeAlso}))
 
