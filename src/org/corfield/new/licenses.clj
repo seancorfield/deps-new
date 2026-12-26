@@ -26,9 +26,10 @@
 
    If successful, return the `transform`d JSON content."
   [& {:keys [file transform fetch update-cache]
-      :or {file      "licenses.json"
-           transform json/read-str
-           fetch     :auto}}]
+      :or {file         "licenses.json"
+           transform    json/read-str
+           fetch        :auto
+           update-cache true}}]
   (let [{:keys [status body deps-new/cached]}
         (if-let [json (and (not= :always fetch)
                            (io/resource (str license-cache-root file)))]
@@ -55,7 +56,7 @@
    for the default cached licenses list and any additional `:license/ids`
    specified (as a vector of symbols or strings)."
   [{:license/keys [ids]}]
-  (let [opts {:fetch :always :update-cache true :transform identity}]
+  (let [opts {:fetch :always :transform identity}]
     (fetch-licenses-json opts)
     (doseq [license (into cached-licenses ids)]
       (fetch-licenses-json (assoc opts :file (str license ".json"))))))
@@ -107,29 +108,34 @@
   library so as to not require internet access. Alternatively use the `:licenses`
   option which may be:
 
-    - `:jar`, DEPRECATED: treated as `:cache`,
     - `:cache`, the default, to get license info from the local cache, or the
       SPDX website if not cached; any fetched licenses will be cached locally,
-    - `:full-cache`, DEPRECATED: treated as `:cache`,
-    - `:local`, to get license info from the local cache only, without fetching 
-      from the SPDX website (a request for an uncached license will fail)."
+    - `:no-cache`, to get license info from the local cache, or the
+      SPDX website if not cached; the local cache will NOT be updated,
+    - `:local-only`, to get license info from the local cache only, without fetching 
+      from the SPDX website (a request for an uncached license will fail).
+    - `:jar`, DEPRECATED: treated as `:cache`,
+    - `:full-cache`, DEPRECATED: treated as `:cache`."
   [{:keys [licenses], opts-id :license/id
     :or {licenses :cache opts-id default-license-id} :as license-opts}]
   (let [string-id (if (str/blank? (str opts-id))
                     default-license-id
                     (str opts-id))
+        ;; handle 0.17.0 options that are now deprecated:
+        licenses (if (#{:jar :full-cache} licenses)
+                   (do
+                     (println "DEPRECATED! :licenses" licenses "is treated as :cache")
+                     :cache)
+                   licenses)
         opts
-        (merge {:update-cache true}
-               (case licenses
-                 :jar
-                 (println "DEPRECATED! :licenses :jar is treated as :cache")
-                 :cache ; default: add to the local cache as needed
-                 nil
-                 :full-cache
-                 (println "DEPRECATED! :licenses :full-cache is treated as :cache")
-                 :local
-                 {:fetch :never :update-cache false}
-                 (throw (ex-info ":licenses must be :cache or :local" license-opts))))
+        (case licenses
+          :cache ; default: add to the local cache as needed
+          {}     ; :fetch :auto :update-cache true
+          :no-cache
+          {:update-cache false} ; :fetch :auto
+          :local-only
+          {:fetch :never :update-cache false}
+          (throw (ex-info ":licenses must be :cache, :no-cache, or :local-only" license-opts)))
         {:keys [id name text see-also]}
         (get-license-info (fetch-licenses-json) string-id opts)
         ;; helper fn to flag missing license attributes
@@ -146,8 +152,9 @@
 (comment
   (id->license {:license/id "MIT"})
   (id->license {:license/id "Unlicense"})
-  (id->license {:license/id "Apache-1.0"})
-  (id->license {:license/id "Apache-1.0" :licenses :local})
+  (id->license {:license/id "Apache-2.0" :licenses :jar})
+  (id->license {:license/id "Apache-1.0" :licenses :no-cache})
+  (id->license {:license/id "Apache-1.0" :licenses :local-only})
   (-> (fetch-licenses-json :transform json/read-str)
       (get "licenses")
       (->> (map #(get % "licenseId"))

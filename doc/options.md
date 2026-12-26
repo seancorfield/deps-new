@@ -37,7 +37,8 @@ The following optional keys can be provided to override defaults in the template
     * `:license/text`, the full text of the license.
 * `:licenses` -- the store to use for retrieving license information, which may be:
     * `:cache`, the default, to get license info from SPDX and build an incremental cache,
-    * `:local`, to get license info from a local cache of common SPDX licenses,
+    * `:no-cache`, to get license info from SPDX without updating the local cache,
+    * `:local-only`, to get license info from a local cache of common SPDX licenses,
     * DEPRECATED: `:jar` and `:full-cache`, introduced in v0.17.0 for use with the SPDX library, are now both treated as `:cache`; `:jar` was previously the default.
 
 All of these options also end up in the `data` hash map, either as their

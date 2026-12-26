@@ -1,7 +1,7 @@
 # Changes
 
-* 0.18.0-alpha2 abdba8f -- 2026-12-26
-  * Address [#85](https://github.com/seancorfield/deps-new/issues/85) by switching out `clj-spdx` library for a caching version of the Babashka code added in v0.17.0.
+* 0.18.0-alpha3 -- 2026-12-26
+  * Address [#85](https://github.com/seancorfield/deps-new/issues/85) by switching out the `clj-spdx` library for a caching version of the Babashka code added in v0.17.0.
   * Update Clojure to 1.12.8 in generated projects.
   * Update dev/test deps.
 
